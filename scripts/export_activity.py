@@ -143,6 +143,23 @@ def country_rows(counts):
             sorted(counts.items(), key=lambda item: (-item[1], item[0])) if value > 0]
 
 
+def public_day(row):
+    result = {key: row[key] for key in ("date", "pageviews", "visits")}
+    if "countries" in row:
+        if not isinstance(row["countries"], list):
+            raise ValueError("Invalid daily countries")
+        counts = {}
+        for entry in row["countries"]:
+            code = entry["country"]
+            if not isinstance(code, str) or not re.fullmatch(r"[A-Z]{2}", code) or code in counts:
+                raise ValueError("Invalid daily country code")
+            counts[code] = metric(entry["pageviews"])
+        if sum(counts.values()) != row["pageviews"]:
+            raise ValueError("Daily country totals do not match page views")
+        result["countries"] = country_rows(counts)
+    return result
+
+
 def previous_daily(data):
     if data is None or data.get("status") == "unconfigured":
         return {}
@@ -163,7 +180,7 @@ def previous_daily(data):
         previous_date = date
         metric(row["pageviews"])
         metric(row["visits"])
-        by_date[row["date"]] = row
+        by_date[row["date"]] = public_day(row)
     for key in ("pageviews", "visits"):
         metric(data.get(key))
         if sum(row[key] for row in rows) != data[key]:
@@ -208,18 +225,13 @@ def verify_history(daily, previous, now, values, fetcher):
         if checked["date"] == row["date"] and not any(checked[key] == 0 for key in erased):
             daily[index] = checked
             continue
-        # Cloudflare can temporarily omit an older day's aggregate. Keep the
-        # last verified totals so one bad historical bucket does not freeze the
-        # entire rolling window. Country attribution for the reused row is
-        # intentionally marked unknown because the stored snapshot has only
-        # period-level country totals.
+        # Older snapshots lack per-day attribution; do not infer it.
         print(f"Cloudflare returned an incomplete historical aggregate for {row['date']}; reusing verified totals")
         daily[index] = {
             "date": row["date"],
             "pageviews": old[row["date"]]["pageviews"],
             "visits": old[row["date"]]["visits"],
-            "countries": ([{"country": "ZZ", "pageviews": old[row["date"]]["pageviews"]}]
-                          if old[row["date"]]["pageviews"] else []),
+            "countries": baseline.get("countries", country_rows({"ZZ": baseline["pageviews"]})),
         }
     return daily
 
@@ -251,7 +263,7 @@ def snapshot(now, daily):
         "host": HOST, "timezone": "UTC", "updatedAt": now.astimezone(timezone.utc).isoformat(),
         "pageviews": sum(item["pageviews"] for item in daily),
         "visits": sum(item["visits"] for item in daily),
-        "daily": [{key: item[key] for key in ("date", "pageviews", "visits")} for item in daily],
+        "daily": [public_day(item) for item in daily],
         "countries": country_rows(countries),
     }
 
@@ -296,8 +308,7 @@ def retained_snapshot(previous, now):
         "schemaVersion", "status", "provider", "host", "timezone", "updatedAt", "pageviews", "visits"
     )}
     result["includesToday"] = includes_today
-    result["daily"] = [{key: row[key] for key in ("date", "pageviews", "visits")}
-                       for row in previous["daily"]]
+    result["daily"] = list(previous_daily(previous).values())
     if "countries" in previous:
         rows = previous["countries"]
         if not isinstance(rows, list) or len(rows) >= COUNTRY_LIMIT:

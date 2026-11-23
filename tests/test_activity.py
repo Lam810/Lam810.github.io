@@ -82,7 +82,7 @@ class ActivityTests(unittest.TestCase):
             self.assertTrue(data["includesToday"])
             self.assertEqual(set(data), {"schemaVersion", "status", "provider", "host", "timezone", "updatedAt", "pageviews", "visits", "daily", "countries", "includesToday"})
             self.assertEqual(data["countries"], [{"country": "HK", "pageviews": 150}, {"country": "US", "pageviews": 90}])
-            self.assertEqual(set(data["daily"][0]), {"date", "pageviews", "visits"})
+            self.assertEqual(set(data["daily"][0]), {"date", "pageviews", "visits", "countries"})
             for secret in self.env.values():
                 self.assertNotIn(secret, path.read_text())
 
@@ -226,7 +226,12 @@ class ActivityTests(unittest.TestCase):
             self.assertEqual(result["pageviews"], previous["pageviews"])
             self.assertEqual(result["visits"], previous["visits"])
             self.assertEqual(result["updatedAt"], self.now.isoformat())
-            self.assertEqual(result["countries"], [{"country": "ZZ", "pageviews": 8}])
+            self.assertEqual(result["countries"], previous["countries"])
+            self.assertEqual(result["daily"][-2]["countries"], previous["daily"][-1]["countries"])
+            for row in previous["daily"]:
+                row.pop("countries")
+            activity.export(path, self.env, self.now, fetch, previous=previous)
+            self.assertEqual(json.loads(path.read_text())["countries"], [{"country": "ZZ", "pageviews": 8}])
 
     def test_malformed_previous_snapshot_is_not_accepted(self):
         previous = self.previous_with_yesterday_views()
