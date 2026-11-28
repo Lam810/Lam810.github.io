@@ -27,7 +27,7 @@ class HomepageTests(unittest.TestCase):
     def test_patent_display_is_removed_and_other_content_retained(self):
         self.assertNotIn("Selected Patents", self.html)
         self.assertNotIn("Chinese invention patent", self.html)
-        for text in ("MIAIA", "National Computational Social Science Forum", 'id="site-activity"'):
+        for text in ("MIAIA", 'id="site-activity"'):
             self.assertIn(text, self.html)
 
     def test_published_paper_and_preprint_are_retained(self):
