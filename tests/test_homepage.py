@@ -30,10 +30,10 @@ class HomepageTests(unittest.TestCase):
         for text in ("MIAIA", 'id="site-activity"'):
             self.assertIn(text, self.html)
 
-    def test_published_paper_and_preprint_are_retained(self):
+    def test_published_and_accepted_papers_are_retained(self):
         self.assertIn("Unspoken Details:", self.html)
-        self.assertIn("<h3>Preprints</h3>", self.html)
         self.assertIn("Emission-GPT:", self.html)
+        self.assertIn("Environmental Science &amp; Technology</em>. <span class=\"badge\">Accepted", self.html)
 
     def test_navigation_has_no_missing_targets(self):
         targets = set(re.findall(r'\bid="([^"]+)"', self.html))
