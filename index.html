@@ -134,28 +134,32 @@
             <h4 id="benchmark-examples-title">Camera-Motion Evaluation Examples</h4>
             <button type="button" class="benchmark-toggle" aria-controls="benchmark-previews" hidden>Pause GIFs</button>
           </div>
-          <p class="benchmark-note">Original synthetic illustrations, not benchmark footage or model results.</p>
+          <p class="benchmark-note">
+            Third-party clips from <a href="https://huggingface.co/datasets/syCen/Videos4CameraBench">CameraBench (Cen et al.)</a>,
+            trimmed and resized as looping GIFs under the release's <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> license.
+            These are source clips, not model outputs.
+          </p>
           <div class="benchmark-previews" id="benchmark-previews">
             <figure class="benchmark-preview">
-              <img src="assets/benchmark-previews/pan-vs-truck.png"
-                data-animation="assets/benchmark-previews/pan-vs-truck.gif"
-                width="576" height="324" loading="lazy" decoding="async"
-                alt="Two views of the same scene. Pan rotates the camera; truck translates it sideways, shifting the nearer marker more.">
-              <figcaption><strong>Pan vs. Truck</strong>Distinguish rotation from sideways motion using depth cues.</figcaption>
+              <img src="assets/benchmark-previews/camerabench-pan-right.jpg"
+                data-animation="assets/benchmark-previews/camerabench-pan-right.gif"
+                width="352" height="198" loading="lazy" decoding="async"
+                alt="CameraBench clip of a camera panning right across a kitchen work area.">
+              <figcaption><strong><a href="https://huggingface.co/datasets/syCen/Videos4CameraBench/blob/1ec8d55f8c380abbb6ea7087e64778f0ca76a68f/4021226.0.2.mp4">Pan Right</a></strong>Camera rotates right across a kitchen work area.</figcaption>
             </figure>
             <figure class="benchmark-preview">
-              <img src="assets/benchmark-previews/zoom-vs-dolly.png"
-                data-animation="assets/benchmark-previews/zoom-vs-dolly.gif"
-                width="576" height="324" loading="lazy" decoding="async"
-                alt="Two views of the same scene. Zoom changes focal length; dolly moves the camera forward so nearby objects grow more.">
-              <figcaption><strong>Zoom vs. Dolly</strong>Distinguish a focal-length change from forward motion.</figcaption>
+              <img src="assets/benchmark-previews/camerabench-truck-left.jpg"
+                data-animation="assets/benchmark-previews/camerabench-truck-left.gif"
+                width="352" height="198" loading="lazy" decoding="async"
+                alt="CameraBench clip of a camera moving sideways to the left through snowy woods.">
+              <figcaption><strong><a href="https://huggingface.co/datasets/syCen/Videos4CameraBench/blob/1ec8d55f8c380abbb6ea7087e64778f0ca76a68f/154586.0.mp4">Truck Left</a></strong>Camera moves sideways to the left through snowy woods.</figcaption>
             </figure>
             <figure class="benchmark-preview">
-              <img src="assets/benchmark-previews/long-video-timeline.png"
-                data-animation="assets/benchmark-previews/long-video-timeline.gif"
-                width="576" height="324" loading="lazy" decoding="async"
-                alt="A timeline goes through pan, hold, dolly, and tilt segments in sequence as a playhead advances.">
-              <figcaption><strong>Long-Video Timeline</strong>Identify the motion, when it changes, and the order of events.</figcaption>
+              <img src="assets/benchmark-previews/camerabench-dolly-in.jpg"
+                data-animation="assets/benchmark-previews/camerabench-dolly-in.gif"
+                width="352" height="198" loading="lazy" decoding="async"
+                alt="CameraBench clip of a camera moving forward through a forest.">
+              <figcaption><strong><a href="https://huggingface.co/datasets/syCen/Videos4CameraBench/blob/1ec8d55f8c380abbb6ea7087e64778f0ca76a68f/1448735.0.mp4">Dolly In</a></strong>Camera moves forward through a forest.</figcaption>
             </figure>
           </div>
         </div>

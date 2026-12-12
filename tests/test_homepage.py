@@ -66,15 +66,18 @@ class HomepageTests(unittest.TestCase):
             self.assertIn(text, self.html)
         self.assertNotIn("https://huggingface.co/DarkUnitLab/", self.html)
 
-    def test_benchmark_previews_use_local_illustrations_and_posters(self):
+    def test_benchmark_previews_have_source_credit_and_local_posters(self):
         previews = re.findall(r'data-animation="(assets/benchmark-previews/[^"]+\.gif)"', self.html)
         self.assertEqual(len(previews), 3)
-        self.assertIn("not benchmark footage or model results", self.html)
+        self.assertIn('href="https://huggingface.co/datasets/syCen/Videos4CameraBench"', self.html)
+        self.assertIn('href="https://creativecommons.org/licenses/by/4.0/"', self.html)
+        self.assertIn("not model outputs", self.html)
         for preview in previews:
             gif = self.root / preview
             self.assertEqual(gif.read_bytes()[:6], b"GIF89a")
-            self.assertIn(gif.with_suffix(".png").relative_to(self.root).as_posix(), self.html)
-            self.assertTrue(gif.with_suffix(".png").is_file())
+            poster = gif.with_suffix(".jpg")
+            self.assertIn(poster.relative_to(self.root).as_posix(), self.html)
+            self.assertTrue(poster.is_file())
 
 
 if __name__ == "__main__":
