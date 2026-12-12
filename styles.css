@@ -865,6 +865,17 @@ body {
   padding-bottom: 28px;
 }
 
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 section {
   margin: 28px 0;
 }
@@ -970,6 +981,80 @@ section {
   background: #f6f8fa;
   font-size: 10.2px;
   line-height: 16px;
+}
+
+.benchmark-examples {
+  margin: 8px 0 14px;
+}
+
+.benchmark-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.benchmark-heading h4 {
+  margin: 0;
+  font-size: 13px;
+  scroll-margin-top: 76px;
+}
+
+.benchmark-toggle {
+  min-width: 88px;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: #125f9f;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.benchmark-toggle:hover {
+  border-color: var(--accent);
+}
+
+.benchmark-note {
+  margin: 4px 0 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.benchmark-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr));
+  gap: 12px;
+}
+
+.benchmark-preview {
+  min-width: 0;
+  margin: 0;
+}
+
+.benchmark-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-soft);
+}
+
+.benchmark-preview figcaption {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.benchmark-preview figcaption strong {
+  display: block;
+  color: var(--text);
 }
 
 .site-activity {

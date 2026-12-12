@@ -6,7 +6,8 @@ import unittest
 class HomepageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.html = (Path(__file__).parents[1] / "index.html").read_text(encoding="utf-8")
+        cls.root = Path(__file__).parents[1]
+        cls.html = (cls.root / "index.html").read_text(encoding="utf-8")
 
     def test_working_papers_are_removed(self):
         self.assertNotIn('id="working-papers"', self.html)
@@ -33,6 +34,7 @@ class HomepageTests(unittest.TestCase):
     def test_published_and_accepted_papers_are_retained(self):
         self.assertIn("Unspoken Details:", self.html)
         self.assertIn("Emission-GPT:", self.html)
+        self.assertIn('href="https://doi.org/10.1145/3769534.3769595"', self.html)
         self.assertIn("Environmental Science &amp; Technology</em>. <span class=\"badge\">Accepted", self.html)
 
     def test_navigation_has_no_missing_targets(self):
@@ -63,6 +65,16 @@ class HomepageTests(unittest.TestCase):
                      "non-commercial research", "Request Access"):
             self.assertIn(text, self.html)
         self.assertNotIn("https://huggingface.co/DarkUnitLab/", self.html)
+
+    def test_benchmark_previews_use_local_illustrations_and_posters(self):
+        previews = re.findall(r'data-animation="(assets/benchmark-previews/[^"]+\.gif)"', self.html)
+        self.assertEqual(len(previews), 3)
+        self.assertIn("not benchmark footage or model results", self.html)
+        for preview in previews:
+            gif = self.root / preview
+            self.assertEqual(gif.read_bytes()[:6], b"GIF89a")
+            self.assertIn(gif.with_suffix(".png").relative_to(self.root).as_posix(), self.html)
+            self.assertTrue(gif.with_suffix(".png").is_file())
 
 
 if __name__ == "__main__":
