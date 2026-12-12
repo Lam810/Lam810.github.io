@@ -51,6 +51,14 @@ class HomepageTests(unittest.TestCase):
         ):
             self.assertIn(text, section)
 
+    def test_q1_venues_are_first_and_use_jcr_categories(self):
+        section = self.html.split('<section id="publications">', 1)[1].split("</section>", 1)[0]
+        first, second = re.findall(r"<li>(.*?)</li>", section, flags=re.DOTALL)[:2]
+        self.assertIn("Environmental Science &amp; Technology", first)
+        self.assertIn('title="2025 JCR: Environmental Sciences">JCR Q1', first)
+        self.assertIn("Journal of Contemporary China", second)
+        self.assertIn('title="2025 JCR: Area Studies">JCR Q1', second)
+
     def test_navigation_has_no_missing_targets(self):
         targets = set(re.findall(r'\bid="([^"]+)"', self.html))
         links = re.findall(r'href="#([^"]+)"', self.html)
