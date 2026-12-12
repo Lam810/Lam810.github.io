@@ -37,6 +37,20 @@ class HomepageTests(unittest.TestCase):
         self.assertIn('href="https://doi.org/10.1145/3769534.3769595"', self.html)
         self.assertIn("Environmental Science &amp; Technology</em>. <span class=\"badge\">Accepted", self.html)
 
+    def test_published_papers_are_separated_from_accepted_work(self):
+        section = self.html.split('<section id="publications">', 1)[1].split("</section>", 1)[0]
+        published, accepted = section.split("<h3>Accepted</h3>", 1)
+        for text in (
+            "Can Large Language Models Become Reliable Silicon Respondents?",
+            "How Do Firms Substantiate Their ESG Commitments?",
+            "Understanding Generational Shifts and Democratic Support in China:",
+            "10.68079/qqesgcxxb.2026.1.01",
+            'href="https://doi.org/10.1080/10670564.2025.2597751"',
+        ):
+            self.assertIn(text, published)
+        self.assertIn("Emission-GPT:", accepted)
+        self.assertNotIn("Emission-GPT:", published)
+
     def test_navigation_has_no_missing_targets(self):
         targets = set(re.findall(r'\bid="([^"]+)"', self.html))
         links = re.findall(r'href="#([^"]+)"', self.html)
