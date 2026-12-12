@@ -93,7 +93,8 @@ class HomepageTests(unittest.TestCase):
         self.assertEqual(len(previews), 3)
         self.assertIn('href="https://huggingface.co/datasets/syCen/Videos4CameraBench"', self.html)
         self.assertIn('href="https://creativecommons.org/licenses/by/4.0/"', self.html)
-        self.assertIn("not model outputs", self.html)
+        self.assertIn("CameraBench (Cen et al.)", self.html)
+        self.assertIn("Trimmed and resized GIFs", self.html)
         for preview in previews:
             gif = self.root / preview
             self.assertEqual(gif.read_bytes()[:6], b"GIF89a")

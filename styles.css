@@ -1007,14 +1007,15 @@ section {
   border-color: var(--accent);
 }
 
-.benchmark-note {
-  margin: 4px 0 9px;
+.benchmark-credit {
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
 }
 
 .benchmark-previews {
   display: grid;
+  margin-top: 8px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr));
   gap: 12px;
 }
