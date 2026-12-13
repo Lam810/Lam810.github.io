@@ -11,7 +11,9 @@
     previews.forEach((preview, index) => {
       preview.src = playing ? preview.dataset.animation : posters[index];
     });
-    toggle.textContent = playing ? "Pause GIFs" : "Play GIFs";
+    toggle.dataset.playing = String(playing);
+    toggle.title = playing ? "Pause previews" : "Play previews";
+    toggle.setAttribute("aria-label", toggle.title);
   }
 
   toggle.addEventListener("click", () => {

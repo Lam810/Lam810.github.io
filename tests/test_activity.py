@@ -80,8 +80,9 @@ class ActivityTests(unittest.TestCase):
             self.assertEqual(data["daily"][0]["date"], "2026-09-20")
             self.assertEqual(data["daily"][-1]["date"], "2026-10-19")
             self.assertTrue(data["includesToday"])
-            self.assertEqual(set(data), {"schemaVersion", "status", "provider", "host", "timezone", "updatedAt", "pageviews", "visits", "daily", "countries", "includesToday"})
+            self.assertEqual(set(data), {"schemaVersion", "status", "provider", "host", "timezone", "updatedAt", "pageviews", "visits", "daily", "countries", "includesToday", "countryCoverage"})
             self.assertEqual(data["countries"], [{"country": "HK", "pageviews": 150}, {"country": "US", "pageviews": 90}])
+            self.assertEqual(data["countryCoverage"], {"since": "2026-09-20", "codes": ["HK", "US"]})
             self.assertEqual(set(data["daily"][0]), {"date", "pageviews", "visits", "countries"})
             for secret in self.env.values():
                 self.assertNotIn(secret, path.read_text())
@@ -171,6 +172,25 @@ class ActivityTests(unittest.TestCase):
             self.assertEqual(requested, expected)
             self.assertEqual(len(data["daily"]), 30)
 
+    def test_coverage_seeds_from_old_snapshot_and_survives_the_rolling_window(self):
+        previous = self.previous_with_yesterday_views()
+        later = self.now + timedelta(days=31)
+        def fetch(token, account, site, day):
+            return {"date": day.date().isoformat(), "pageviews": 4, "visits": 3, "countries": [
+                {"country": "CA", "pageviews": 1}, {"country": "ZZ", "pageviews": 2},
+                {"country": "XX", "pageviews": 1}, {"country": "DE", "pageviews": 0},
+            ]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"activity.json"
+            activity.export(path, self.env, later, fetch, previous=previous)
+            result = json.loads(path.read_text())
+            expected = {"since": previous["daily"][0]["date"], "codes": ["CA", "JP"]}
+            self.assertEqual(result["countryCoverage"], expected)
+            self.assertEqual(result["pageviews"], 120)
+            self.assertNotIn("JP", {row["country"] for row in result["countries"]})
+            activity.export(path, self.env, later + timedelta(days=30), fetch, previous=result)
+            self.assertEqual(json.loads(path.read_text())["countryCoverage"], expected)
+
     def test_future_date_is_rejected(self):
         daily = [{"date": (self.now - timedelta(days=offset)).date().isoformat(),
                   "pageviews": 0, "visits": 0, "countries": []} for offset in range(28, -2, -1)]
@@ -241,6 +261,7 @@ class ActivityTests(unittest.TestCase):
 
     def test_publish_retains_previous_counts_and_timestamp_after_failure(self):
         previous = self.previous_with_yesterday_views()
+        previous["countryCoverage"] = {"since": "2026-08-01", "codes": ["AU", "JP"], "private": "discard"}
         previous["private"] = "never-publish-this"
         previous["daily"][0]["private"] = "never-publish-this"
         def fail(*args, **kwargs):
@@ -253,17 +274,18 @@ class ActivityTests(unittest.TestCase):
             self.assertEqual(result["updatedAt"], previous["updatedAt"])
             self.assertEqual(result["daily"][-1]["date"], "2026-10-18")
             self.assertEqual(result["countries"], previous["countries"])
+            self.assertEqual(result["countryCoverage"], {"since": "2026-08-01", "codes": ["AU", "JP"]})
             self.assertTrue(result["refreshDelayed"])
             self.assertNotIn("private", path.read_text())
             self.assertNotIn("secret upstream error", output.getvalue())
             self.assertIn("::warning::", output.getvalue())
 
     def test_publish_without_previous_snapshot_does_not_invent_zero_counts(self):
-        def fail():
+        def fail(*args, **kwargs):
             raise RuntimeError("network unavailable")
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
             path = Path(tmp)/"activity.json"
-            self.assertFalse(activity.publish(path, True, fail, now=self.now))
+            self.assertFalse(activity.publish(path, True, lambda: None, fail, self.now))
             result = json.loads(path.read_text())
             self.assertEqual(result["status"], "unavailable")
             self.assertNotIn("pageviews", result)
@@ -282,17 +304,32 @@ class ActivityTests(unittest.TestCase):
             self.assertEqual(result["pageviews"], 8)
             self.assertEqual(result["updatedAt"], self.now.isoformat())
 
-    def test_publish_rejects_invalid_fallback_country_or_timestamp(self):
+    def test_publish_does_not_replace_snapshot_when_previous_read_fails(self):
+        def fail():
+            raise RuntimeError("snapshot unavailable")
+        def unexpected_export(*args, **kwargs):
+            self.fail("Cannot export without first reading the previous snapshot")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"activity.json"
+            path.write_text("untouched")
+            with self.assertRaisesRegex(RuntimeError, "snapshot unavailable"):
+                activity.publish(path, True, fail, unexpected_export, self.now)
+            self.assertEqual(path.read_text(), "untouched")
+
+    def test_publish_rejects_invalid_fallback_without_erasing_existing_statistics(self):
         def fail(*args, **kwargs):
             raise RuntimeError("upstream failed")
         for field, value in (("countries", [{"country": "private-value", "pageviews": 8}]),
+                             ("countryCoverage", {"since": "2026-08-01", "codes": ["ZZ"]}),
                              ("updatedAt", "2099-10-19T00:00:00Z")):
             previous = self.previous_with_yesterday_views()
             previous[field] = value
             with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
                 path = Path(tmp)/"activity.json"
-                activity.publish(path, True, lambda: previous, fail, self.now)
-                self.assertEqual(json.loads(path.read_text())["status"], "unavailable")
+                path.write_text("untouched")
+                with self.assertRaisesRegex(RuntimeError, "deployment stopped"):
+                    activity.publish(path, True, lambda: previous, fail, self.now)
+                self.assertEqual(path.read_text(), "untouched")
 
     def test_strict_publish_still_fails_without_overwriting_data(self):
         def fail(*args, **kwargs):

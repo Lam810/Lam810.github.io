@@ -56,6 +56,33 @@ test('retains a legacy snapshot with an honest seven-day label', async () => {
   assert.equal(h.nodes['#activity-data'].children[2].children[0].children.length, 7);
 });
 
+test('shows cumulative country coverage separately from the recent window', async () => {
+  const data = { ...fixture(), countryCoverage: { since: '2026-08-01', codes: ['AU', 'HK', 'JP'] } };
+  const h = harness(async () => ({ ok: true, json: async () => data }));
+  await settle();
+  const coverage = h.nodes['#activity-data'].children[4];
+  assert.equal(coverage.children[0].textContent, 'Countries / Regions Reached');
+  assert.equal(coverage.children[0].children[0].textContent, '3');
+  assert.match(coverage.children[1].textContent, /Aug 1, 2026/);
+  assert.match(coverage.children[2].textContent, /^Australia.*Hong Kong.*Japan$/);
+  assert.match(h.nodes['.activity-period'].textContent, /Last 30 days/);
+});
+
+test('malformed coverage does not hide the traffic chart or show an inflated count', async () => {
+  for (const countryCoverage of [
+    { since: '2026-08-01', codes: ['HK', 'HK'] },
+    { since: '2026-08-01', codes: ['ZZ'] },
+    { since: '2026-08-01', codes: ['XX'] },
+    { since: '2026-09-31', codes: ['HK'] },
+    { since: '2026-11-01', codes: ['HK'] },
+  ]) {
+    const h = harness(async () => ({ ok: true, json: async () => ({ ...fixture(), countryCoverage }) }));
+    await settle();
+    assert.equal(h.nodes['#activity-data'].children.length, 4);
+    assert.match(h.nodes['.activity-period'].textContent, /Last 30 days/);
+  }
+});
+
 test('refreshes periodically and on tab return, without using cached JSON', async () => {
   const requests = [];
   const h = harness(async (url, options) => { requests.push({ url, options }); return { ok: true, json: async () => fixture() }; });

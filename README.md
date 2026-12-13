@@ -59,6 +59,14 @@ Running the exporter without `--allow-stale` still fails on an analytics error,
 for strict diagnostics. Fallback snapshots are rebuilt from allowlisted aggregate
 fields only; credentials and arbitrary response fields are never copied.
 
+The cumulative Countries / Regions Reached list starts with the earliest available
+country data in the published snapshot. Each refresh merges known country codes
+from the previous and current snapshots, so countries do not disappear as dates
+leave the 30-day window. It stores only a start date and distinct country codes,
+excludes unknown locations, and does not add overlapping traffic counts. The
+previous public snapshot is retried on temporary read failures; if it still
+cannot be verified, the deployment stops to avoid replacing the saved history.
+
 After setting secrets, run **Actions > Publish homepage and aggregate analytics >
 Run workflow**. A successful live export is required to validate permissions and
 the RUM query against this account. Local tests use synthetic responses only.

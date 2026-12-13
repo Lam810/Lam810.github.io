@@ -160,12 +160,61 @@ def public_day(row):
     return result
 
 
+def public_countries(data):
+    if "countries" not in data:
+        return None
+    rows = data["countries"]
+    if not isinstance(rows, list) or len(rows) >= COUNTRY_LIMIT:
+        raise ValueError("Invalid previous countries")
+    counts = {}
+    for row in rows:
+        code = row["country"]
+        if not isinstance(code, str) or not re.fullmatch(r"[A-Z]{2}", code) or code in counts:
+            raise ValueError("Invalid previous country code")
+        counts[code] = metric(row["pageviews"])
+    if sum(counts.values()) != data["pageviews"]:
+        raise ValueError("Invalid previous country totals")
+    return country_rows(counts)
+
+
+def known_country(code):
+    return isinstance(code, str) and re.fullmatch(r"[A-Z]{2}", code) and code not in ("XX", "ZZ")
+
+
+def country_coverage(*snapshots):
+    """Merge only previously observed country codes, not overlapping traffic counts."""
+    starts, codes = [], set()
+    for data in snapshots:
+        if data is None or data.get("status") != "ready":
+            continue
+        if "countryCoverage" in data:
+            history = data["countryCoverage"]
+            start, old_codes = history["since"], history["codes"]
+            if (datetime.strptime(start, "%Y-%m-%d").date().isoformat() != start
+                    or start > data["daily"][-1]["date"] or not isinstance(old_codes, list)
+                    or len(old_codes) >= COUNTRY_LIMIT or not all(known_country(code) for code in old_codes)
+                    or len(set(old_codes)) != len(old_codes)):
+                raise ValueError("Invalid previous country coverage")
+            starts.append(start)
+            codes.update(old_codes)
+        countries = public_countries(data)
+        if countries is not None:
+            starts.append(data["daily"][0]["date"])
+            codes.update(row["country"] for row in countries if known_country(row["country"]))
+    if starts:
+        return {"since": min(starts), "codes": sorted(codes)}
+    return None
+
+
 def previous_daily(data):
-    if data is None or data.get("status") == "unconfigured":
+    if data is None:
         return {}
-    if (data.get("schemaVersion") != 1 or data.get("status") != "ready"
-            or data.get("host") != HOST or data.get("timezone") != "UTC"
+    if (not isinstance(data, dict) or data.get("schemaVersion") != 1
             or data.get("provider") != "Cloudflare Web Analytics"):
+        raise ValueError("Invalid previous analytics snapshot")
+    if data.get("status") in ("unconfigured", "unavailable"):
+        return {}
+    if data.get("status") != "ready" or data.get("host") != HOST or data.get("timezone") != "UTC":
         raise ValueError("Invalid previous analytics snapshot")
     rows = data.get("daily")
     # Accept the previous seven-day format during the first 30-day deployment.
@@ -189,19 +238,24 @@ def previous_daily(data):
 
 
 def load_previous_snapshot():
-    request = urllib.request.Request(PUBLISHED_SNAPSHOT + f"?check={int(time.time())}", headers={
-        "Cache-Control": "no-cache", "Accept": "application/json",
-        "User-Agent": "homepage-aggregate-analytics/1.0",
-    })
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            raw = response.read(131073)
-    except urllib.error.HTTPError as error:
-        if error.code == 404:
-            return None
-        raise RuntimeError("Could not verify previous published analytics; deployment stopped") from None
-    except urllib.error.URLError:
-        raise RuntimeError("Could not verify previous published analytics; deployment stopped") from None
+    for attempt in range(3):
+        request = urllib.request.Request(PUBLISHED_SNAPSHOT + f"?check={time.time_ns()}", headers={
+            "Cache-Control": "no-cache", "Accept": "application/json",
+            "User-Agent": "homepage-aggregate-analytics/1.0",
+        })
+        try:
+            with urllib.request.urlopen(request, timeout=15) as response:
+                raw = response.read(131073)
+            break
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return None
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise RuntimeError("Could not verify previous published analytics; deployment stopped") from None
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 2:
+                raise RuntimeError("Could not verify previous published analytics; deployment stopped") from None
+        time.sleep(2 ** attempt)
     if len(raw) > 131072:
         raise ValueError("Previous analytics snapshot exceeds size limit")
     data = json.loads(raw)
@@ -271,7 +325,7 @@ def snapshot(now, daily):
 def export(path, env=os.environ, now=None, fetcher=fetch_day, discoverer=discover_site_tag, previous=None):
     values = [env.get(key, "").strip() for key in ENV_KEYS]
     if not all(values[:2]):
-        if any(values):
+        if any(values) or (previous and previous.get("status") == "ready"):
             raise ValueError("Cloudflare configuration is incomplete; API token and Account ID are required")
         print("::notice::Cloudflare analytics secrets are not configured; publishing the connection-pending state")
         return False
@@ -282,6 +336,7 @@ def export(path, env=os.environ, now=None, fetcher=fetch_day, discoverer=discove
     daily = [fetcher(*values, end - timedelta(days=offset)) for offset in range(WINDOW_DAYS, 0, -1)]
     daily = verify_history(daily, previous, now, values, fetcher)
     result = snapshot(now, daily)
+    result["countryCoverage"] = country_coverage(previous, result)
     # An allowlisted schema prevents raw API responses from reaching the public site.
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
@@ -293,7 +348,8 @@ def export(path, env=os.environ, now=None, fetcher=fetch_day, discoverer=discove
 
 def retained_snapshot(previous, now):
     """Retain validated public aggregates, never arbitrary upstream fields."""
-    if not previous_daily(previous):
+    days = previous_daily(previous)
+    if not days:
         raise ValueError("No previous ready snapshot")
     updated = datetime.fromisoformat(previous["updatedAt"].replace("Z", "+00:00"))
     if updated.tzinfo is None or updated > now + timedelta(hours=1):
@@ -308,28 +364,19 @@ def retained_snapshot(previous, now):
         "schemaVersion", "status", "provider", "host", "timezone", "updatedAt", "pageviews", "visits"
     )}
     result["includesToday"] = includes_today
-    result["daily"] = list(previous_daily(previous).values())
-    if "countries" in previous:
-        rows = previous["countries"]
-        if not isinstance(rows, list) or len(rows) >= COUNTRY_LIMIT:
-            raise ValueError("Invalid previous countries")
-        counts = {}
-        for row in rows:
-            code = row["country"]
-            if not isinstance(code, str) or not re.fullmatch(r"[A-Z]{2}", code) or code in counts:
-                raise ValueError("Invalid previous country code")
-            counts[code] = metric(row["pageviews"])
-        if sum(counts.values()) != result["pageviews"]:
-            raise ValueError("Invalid previous country totals")
-        result["countries"] = country_rows(counts)
+    result["daily"] = list(days.values())
+    if (countries := public_countries(previous)) is not None:
+        result["countries"] = countries
+    if (coverage := country_coverage(previous)) is not None:
+        result["countryCoverage"] = coverage
     result["refreshDelayed"] = True
     return result
 
 
 def publish(path, allow_stale=False, loader=load_previous_snapshot, exporter=export, now=None):
-    previous = None
+    # Replacing an unreadable public snapshot could erase accumulated country coverage.
+    previous = loader()
     try:
-        previous = loader()
         return exporter(path, previous=previous)
     except (RuntimeError, ValueError, KeyError, TypeError):
         if not allow_stale:
@@ -337,6 +384,8 @@ def publish(path, allow_stale=False, loader=load_previous_snapshot, exporter=exp
         try:
             result = retained_snapshot(previous, now or datetime.now(timezone.utc))
         except (ValueError, KeyError, TypeError, AttributeError):
+            if previous and previous.get("status") == "ready":
+                raise RuntimeError("Could not retain previous published analytics; deployment stopped") from None
             result = {"schemaVersion": 1, "status": "unavailable", "provider": "Cloudflare Web Analytics"}
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".tmp")

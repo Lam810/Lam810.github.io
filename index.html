@@ -139,38 +139,6 @@
           </li>
         </ul>
         <h3>Video Understanding</h3>
-        <div class="benchmark-examples" role="group" aria-labelledby="benchmark-examples-title">
-          <div class="benchmark-heading">
-            <h4 id="benchmark-examples-title">Camera-Motion Evaluation Examples</h4>
-            <div class="benchmark-controls">
-              <a href="assets/benchmark-previews/credits.html">Credits</a>
-              <button type="button" class="benchmark-toggle" aria-controls="benchmark-previews" hidden>Pause GIFs</button>
-            </div>
-          </div>
-          <div class="benchmark-previews" id="benchmark-previews">
-            <figure class="benchmark-preview">
-              <img src="assets/benchmark-previews/camerabench-pan-right.jpg"
-                data-animation="assets/benchmark-previews/camerabench-pan-right.gif"
-                width="352" height="198" loading="lazy" decoding="async"
-                alt="CameraBench clip of a camera panning right across a kitchen work area.">
-              <figcaption><strong><a href="https://huggingface.co/datasets/syCen/Videos4CameraBench/blob/1ec8d55f8c380abbb6ea7087e64778f0ca76a68f/4021226.0.2.mp4">Pan Right</a></strong>Camera rotates right across a kitchen work area.</figcaption>
-            </figure>
-            <figure class="benchmark-preview">
-              <img src="assets/benchmark-previews/camerabench-truck-left.jpg"
-                data-animation="assets/benchmark-previews/camerabench-truck-left.gif"
-                width="352" height="198" loading="lazy" decoding="async"
-                alt="CameraBench clip of a camera moving sideways to the left through snowy woods.">
-              <figcaption><strong><a href="https://huggingface.co/datasets/syCen/Videos4CameraBench/blob/1ec8d55f8c380abbb6ea7087e64778f0ca76a68f/154586.0.mp4">Truck Left</a></strong>Camera moves sideways to the left through snowy woods.</figcaption>
-            </figure>
-            <figure class="benchmark-preview">
-              <img src="assets/benchmark-previews/camerabench-dolly-in.jpg"
-                data-animation="assets/benchmark-previews/camerabench-dolly-in.gif"
-                width="352" height="198" loading="lazy" decoding="async"
-                alt="CameraBench clip of a camera moving forward through a forest.">
-              <figcaption><strong><a href="https://huggingface.co/datasets/syCen/Videos4CameraBench/blob/1ec8d55f8c380abbb6ea7087e64778f0ca76a68f/1448735.0.mp4">Dolly In</a></strong>Camera moves forward through a forest.</figcaption>
-            </figure>
-          </div>
-        </div>
         <ul class="projects">
           <li class="project-card">
             <div class="project-head">
@@ -183,6 +151,39 @@
               <span class="project-tag">LoRA</span>
               <a class="project-tag project-tag--link" href="https://huggingface.co/Zeteng/CameraJev-4B">4B Model</a>
               <a class="project-tag project-tag--link" href="https://huggingface.co/Zeteng/CameraJev-9B">9B Model</a>
+            </div>
+            <div id="camera-motion-examples" class="benchmark-examples" role="group" aria-label="CameraBench clips">
+              <button type="button" class="benchmark-toggle" aria-controls="benchmark-previews" aria-label="Pause previews" hidden>
+                <svg class="benchmark-icon-pause" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>
+                </svg>
+                <svg class="benchmark-icon-play" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 5a2 2 0 0 1 3-1.73l12 7a2 2 0 0 1 0 3.46l-12 7A2 2 0 0 1 5 19z"/>
+                </svg>
+              </button>
+              <div class="benchmark-previews" id="benchmark-previews">
+                <figure class="benchmark-preview">
+                  <img src="assets/benchmark-previews/camerabench-pan-right.jpg"
+                    data-animation="assets/benchmark-previews/camerabench-pan-right.gif"
+                    width="352" height="198" loading="lazy" decoding="async"
+                    alt="CameraBench clip of a camera panning right across a kitchen work area.">
+                  <figcaption><strong><a href="assets/benchmark-previews/credits.html#pan-right" title="CameraBench source and license">Pan Right</a></strong>Camera rotates right across a kitchen work area.</figcaption>
+                </figure>
+                <figure class="benchmark-preview">
+                  <img src="assets/benchmark-previews/camerabench-truck-left.jpg"
+                    data-animation="assets/benchmark-previews/camerabench-truck-left.gif"
+                    width="352" height="198" loading="lazy" decoding="async"
+                    alt="CameraBench clip of a camera moving sideways to the left through snowy woods.">
+                  <figcaption><strong><a href="assets/benchmark-previews/credits.html#truck-left" title="CameraBench source and license">Truck Left</a></strong>Camera moves sideways to the left through snowy woods.</figcaption>
+                </figure>
+                <figure class="benchmark-preview">
+                  <img src="assets/benchmark-previews/camerabench-dolly-in.jpg"
+                    data-animation="assets/benchmark-previews/camerabench-dolly-in.gif"
+                    width="352" height="198" loading="lazy" decoding="async"
+                    alt="CameraBench clip of a camera moving forward through a forest.">
+                  <figcaption><strong><a href="assets/benchmark-previews/credits.html#dolly-in" title="CameraBench source and license">Dolly In</a></strong>Camera moves forward through a forest.</figcaption>
+                </figure>
+              </div>
             </div>
           </li>
           <li class="project-card">

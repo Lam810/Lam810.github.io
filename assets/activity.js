@@ -6,6 +6,7 @@
 
   const number = new Intl.NumberFormat("en");
   const dayLabel = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
+  const coverageDate = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
   const timestamp = new Intl.DateTimeFormat("en", {
     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"
   });
@@ -100,6 +101,26 @@
     return section;
   }
 
+  function countryCoverage(data) {
+    const coverage = data.countryCoverage;
+    if (!coverage || !Array.isArray(coverage.codes) || coverage.codes.length >= 300
+        || new Set(coverage.codes).size !== coverage.codes.length
+        || coverage.codes.some(code => typeof code !== "string" || !/^[A-Z]{2}$/.test(code) || ["XX", "ZZ"].includes(code))
+        || typeof coverage.since !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(coverage.since)
+        || coverage.since > data.daily.at(-1).date) return null;
+    const since = new Date(`${coverage.since}T00:00:00Z`);
+    if (!Number.isFinite(since.getTime()) || since.toISOString().slice(0, 10) !== coverage.since) return null;
+
+    const section = element("div", "activity-country-coverage");
+    const heading = element("h3", "", "Countries / Regions Reached");
+    heading.append(element("span", "activity-coverage-count", number.format(coverage.codes.length)));
+    const labels = coverage.codes.map(code => regions?.of(code) || code).sort((a, b) => a.localeCompare(b, "en"));
+    section.append(heading,
+      element("p", "activity-coverage-period", `Tracked since ${coverageDate.format(since)} (UTC)`),
+      element("p", "activity-coverage-list", labels.length ? labels.join(" · ") : "No known locations recorded yet."));
+    return section;
+  }
+
   function render(data) {
     const totals = element("dl", "activity-totals");
     for (const [label, value] of [["Page views", data.pageviews], ["Visits", data.visits]]) {
@@ -135,6 +156,8 @@
     const delayed = data.refreshDelayed === true || Date.now() - Date.parse(data.updatedAt) > 45 * 60000;
     const updated = element("p", "activity-updated", `Snapshot as of ${timestamp.format(new Date(data.updatedAt))} UTC · Not live${data.includesToday ? " · Partial day" : ""}${delayed ? " · Update delayed" : ""}`);
     container.replaceChildren(updated, totals, chartScroll, countryDistribution(data));
+    const coverage = countryCoverage(data);
+    if (coverage) container.append(coverage);
     const period = document.querySelector(".activity-period");
     if (period) period.textContent = delayed || (data.includesToday && !endsToday)
       ? `Last available ${data.daily.length}-day snapshot · UTC`

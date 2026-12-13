@@ -91,10 +91,18 @@ class HomepageTests(unittest.TestCase):
     def test_benchmark_previews_have_source_credit_and_local_posters(self):
         previews = re.findall(r'data-animation="(assets/benchmark-previews/[^"]+\.gif)"', self.html)
         self.assertEqual(len(previews), 3)
+        camera_jev = self.html.split('>CameraJev</a>', 1)[1].split('</li>', 1)[0]
+        self.assertIn('id="camera-motion-examples"', camera_jev)
+        self.assertEqual(camera_jev.count('data-animation='), 3)
+        for text in ("Camera-Motion Evaluation Examples", ">Credits</a>", "Pause GIFs"):
+            self.assertNotIn(text, self.html)
         credit_path = "assets/benchmark-previews/credits.html"
-        self.assertIn(f'href="{credit_path}">Credits', self.html)
         self.assertNotIn('class="benchmark-credit"', self.html)
         credit = (self.root / credit_path).read_text(encoding="utf-8")
+        self.assertIn('href="../../index.html#camera-motion-examples"', credit)
+        for target in ("pan-right", "truck-left", "dolly-in"):
+            self.assertIn(f'href="{credit_path}#{target}"', camera_jev)
+            self.assertIn(f'id="{target}"', credit)
         self.assertIn('href="https://huggingface.co/datasets/syCen/Videos4CameraBench"', credit)
         self.assertIn('href="https://creativecommons.org/licenses/by/4.0/"', credit)
         self.assertIn("CameraBench (Cen et al.)", credit)
