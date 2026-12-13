@@ -990,6 +990,13 @@ section {
   scroll-margin-top: 76px;
 }
 
+.benchmark-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
 .benchmark-toggle {
   min-width: 88px;
   min-height: 32px;
@@ -1005,12 +1012,6 @@ section {
 
 .benchmark-toggle:hover {
   border-color: var(--accent);
-}
-
-.benchmark-credit {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 12px;
 }
 
 .benchmark-previews {

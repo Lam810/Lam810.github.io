@@ -41,9 +41,9 @@ class HomepageTests(unittest.TestCase):
         section = self.html.split('<section id="publications">', 1)[1].split("</section>", 1)[0]
         self.assertEqual(section.count('<ol class="publications"'), 1)
         self.assertNotIn("<h3>", section)
+        self.assertNotIn("How Do Firms Substantiate Their ESG Commitments?", section)
         for text in (
             "Can Large Language Models Become Reliable Silicon Respondents?",
-            "How Do Firms Substantiate Their ESG Commitments?",
             "Understanding Generational Shifts and Democratic Support in China:",
             "Emission-GPT:",
             "10.68079/qqesgcxxb.2026.1.01",
@@ -91,10 +91,14 @@ class HomepageTests(unittest.TestCase):
     def test_benchmark_previews_have_source_credit_and_local_posters(self):
         previews = re.findall(r'data-animation="(assets/benchmark-previews/[^"]+\.gif)"', self.html)
         self.assertEqual(len(previews), 3)
-        self.assertIn('href="https://huggingface.co/datasets/syCen/Videos4CameraBench"', self.html)
-        self.assertIn('href="https://creativecommons.org/licenses/by/4.0/"', self.html)
-        self.assertIn("CameraBench (Cen et al.)", self.html)
-        self.assertIn("Trimmed and resized GIFs", self.html)
+        credit_path = "assets/benchmark-previews/credits.html"
+        self.assertIn(f'href="{credit_path}">Credits', self.html)
+        self.assertNotIn('class="benchmark-credit"', self.html)
+        credit = (self.root / credit_path).read_text(encoding="utf-8")
+        self.assertIn('href="https://huggingface.co/datasets/syCen/Videos4CameraBench"', credit)
+        self.assertIn('href="https://creativecommons.org/licenses/by/4.0/"', credit)
+        self.assertIn("CameraBench (Cen et al.)", credit)
+        self.assertIn("trimmed, resized, and converted to looping GIFs", credit)
         for preview in previews:
             gif = self.root / preview
             self.assertEqual(gif.read_bytes()[:6], b"GIF89a")
