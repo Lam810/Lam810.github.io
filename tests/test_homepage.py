@@ -41,12 +41,11 @@ class HomepageTests(unittest.TestCase):
         section = self.html.split('<section id="publications">', 1)[1].split("</section>", 1)[0]
         self.assertEqual(section.count('<ol class="publications"'), 1)
         self.assertNotIn("<h3>", section)
-        self.assertNotIn("How Do Firms Substantiate Their ESG Commitments?", section)
+        self.assertNotRegex(section, r"(?i)ESG|Silicon Respondents|10\.68079/qqesgcxxb")
         for text in (
-            "Can Large Language Models Become Reliable Silicon Respondents?",
+            "Unspoken Details:",
             "Understanding Generational Shifts and Democratic Support in China:",
             "Emission-GPT:",
-            "10.68079/qqesgcxxb.2026.1.01",
             'href="https://doi.org/10.1080/10670564.2025.2597751"',
         ):
             self.assertIn(text, section)
