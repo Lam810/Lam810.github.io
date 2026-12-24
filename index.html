@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loading...</title>
+  <link rel="canonical" href="https://lam810.github.io/">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    #not-found { text-align: center; margin: 15vh auto; }
+    #owner, #limited { max-width: 28rem; margin: 12vh auto; padding: 1rem; }
+    #owner input, #owner button { font: inherit; font-size: 1rem; padding: .6rem; }
+    #owner input { width: 100%; box-sizing: border-box; margin: .5rem 0 1rem; }
+    #owner button { cursor: pointer; }
+    #owner-status { overflow-wrap: anywhere; }
+  </style>
+  <noscript><style>#not-found[hidden] { display: block; }</style></noscript>
+</head>
+<body>
+  <main id="not-found" hidden><h1>404</h1><p>Page not found</p></main>
+  <main id="limited" hidden>
+    <h1>Too many requests</h1>
+    <p>Please wait 60 seconds before reloading this page.</p>
+  </main>
+  <main id="owner" lang="zh-CN" hidden>
+    <h1>站长模式</h1>
+    <p id="owner-status" role="status"></p>
+    <form id="enroll" hidden>
+      <label for="owner-code">站长启用码</label>
+      <input id="owner-code" required type="password" autocomplete="off" spellcheck="false" maxlength="64">
+      <button type="submit">在此浏览器启用</button>
+    </form>
+    <button id="forget" hidden>关闭站长模式</button>
+    <p><a href="/">返回主页</a></p>
+  </main>
+  <script type="module">
+    const key = "lam810.owner.v1";
+    const managing = location.hash === "#owner";
+    function savedCode() {
+      try { return localStorage.getItem(key) || ""; } catch { return ""; }
+    }
+
+    function startAnalytics() {
+      if (document.visibilityState !== "visible") {
+        document.addEventListener("visibilitychange", startAnalytics, { once: true });
+        return;
+      }
+      const beacon = document.createElement("script");
+      beacon.dataset.cfBeacon = '{"token":"1f5645da638a49fca6fe2291093a196c"}';
+      beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
+      document.head.append(beacon);
+    }
+
+    async function requestPage(code) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch("https://lam810-page-content-1dae710.am810-github-io.workers.dev/home", {
+          cache: "no-store", credentials: "omit", redirect: "error", signal: controller.signal,
+          headers: code ? { Authorization: "Bearer " + code } : {}
+        });
+        if (code && response.ok && response.headers.get("X-Owner") !== "1") {
+          throw new Error("Owner verification unavailable");
+        }
+        return response;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function manageOwner(message) {
+      document.title = "站长模式";
+      const form = document.querySelector("#enroll");
+      const input = document.querySelector("#owner-code");
+      const status = document.querySelector("#owner-status");
+      const forget = document.querySelector("#forget");
+      document.querySelector("#owner").hidden = false;
+      const active = Boolean(savedCode());
+      form.hidden = active;
+      forget.hidden = !active;
+      status.textContent = message || (active ? "此浏览器已保存启用码。每次打开主页时自动验证。" : "此浏览器尚未启用。");
+      forget.onclick = () => {
+        localStorage.removeItem(key);
+        manageOwner("已关闭。下次打开主页将按普通访客统计。");
+      };
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const code = input.value.replace(/[-\s]/g, "").toLowerCase();
+        if (!/^[a-f0-9]{32}$/.test(code)) {
+          status.textContent = "请检查启用码是否完整。";
+          return;
+        }
+        form.querySelector("button").disabled = true;
+        status.textContent = "正在验证…";
+        try {
+          const response = await requestPage(code);
+          if (response.status === 429) {
+            status.textContent = "请求过于频繁，请等 60 秒后再试。";
+          } else if (!response.ok) {
+            status.textContent = response.status === 401 ? "启用码不正确。" : "当前无法验证，请检查网络或访问地区。";
+          } else {
+            localStorage.setItem(key, code);
+            input.value = "";
+            manageOwner("已启用。此浏览器不再上报浏览记录，也不受访客频率限制。");
+          }
+        } catch {
+          status.textContent = "启用失败，请检查网络及浏览器的本地存储权限。";
+        } finally {
+          form.querySelector("button").disabled = false;
+        }
+      };
+    }
+
+    function initNavigation() {
+      const navToggle = document.querySelector(".nav-toggle");
+      const primaryNav = document.querySelector("#primary-nav");
+
+      navToggle.addEventListener("click", () => {
+        const isOpen = navToggle.getAttribute("aria-expanded") === "true";
+        navToggle.setAttribute("aria-expanded", String(!isOpen));
+        primaryNav.classList.toggle("is-open", !isOpen);
+      });
+
+      primaryNav.addEventListener("click", (event) => {
+        if (event.target.tagName === "A") {
+          navToggle.setAttribute("aria-expanded", "false");
+          primaryNav.classList.remove("is-open");
+        }
+      });
+
+      const navLinks = Array.from(primaryNav.querySelectorAll('a[href^="#"]'));
+      const sections = navLinks
+        .map((link) => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+      if ("IntersectionObserver" in window && sections.length) {
+        const observer = new IntersectionObserver((entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (!visible) return;
+          navLinks.forEach((link) => {
+            link.classList.toggle("is-active", link.getAttribute("href") === `#${visible.target.id}`);
+          });
+        }, { rootMargin: "-18% 0px -68%", threshold: [0.1, 0.4, 0.7] });
+
+        sections.forEach((section) => observer.observe(section));
+      }
+    }
+
+    async function loadPage(code) {
+      try {
+        const response = await requestPage(code);
+        if (response.status === 429) {
+          document.title = "Too many requests";
+          document.querySelector("#limited").hidden = false;
+          return;
+        }
+        if (response.status === 401 && code) {
+          localStorage.removeItem(key);
+          manageOwner("启用码已失效，请重新验证。");
+          return;
+        }
+        if (response.status !== 200) throw new Error("Unavailable");
+        const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+        const page = doc.querySelector("body > .page");
+        if (!page?.querySelector("#primary-nav") || !page.querySelector("#site-activity")) {
+          throw new Error("Invalid page");
+        }
+        document.title = doc.title;
+        document.head.append(...doc.head.querySelectorAll('meta[name="description"], meta[property], script[type="application/ld+json"]'));
+        document.querySelector("#not-found").replaceWith(page);
+      } catch {
+        document.title = "404 Not Found";
+        document.querySelector("#not-found").hidden = false;
+        return;
+      }
+
+      initNavigation();
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+      if (!code) startAnalytics();
+      await import("./assets/activity.js");
+    }
+
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) location.reload();
+    });
+    window.addEventListener("hashchange", () => {
+      if (managing !== (location.hash === "#owner")) location.reload();
+    });
+    if (managing) {
+      manageOwner();
+    } else {
+      loadPage(savedCode());
+    }
+  </script>
+</body>
+</html>

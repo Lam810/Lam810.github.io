@@ -1,0 +1,169 @@
+benchmark,model,protocol,score,metric
+ShotBench-CM,GeoMo,Accuracy ↑,87.8,accuracy
+ShotBench-CM,CamDistill-8B,Accuracy ↑,72.2,accuracy
+ShotBench-CM,CamSFT-8B,Accuracy ↑,65.5,accuracy
+ShotBench-CM,ACaM-SFT-8B,Accuracy ↑,60.6,accuracy
+ShotBench-CM,SFT-9B (ours),Accuracy ↑,60.4,accuracy
+ShotBench-CM,ShotVL-3B,Accuracy ↑,52.2,accuracy
+ShotBench-CM,"Qwen3.5-9B, zero-shot",Accuracy ↑,51.7,accuracy
+ShotBench-CM,CameraBench-SFT-7B,Accuracy ↑,48.1,accuracy
+ShotBench-CM,GPT-4o,Accuracy ↑,47.4,accuracy
+ShotBench-CM,CamReasoner-7B,Accuracy ↑,37.1,accuracy
+ShotBench-CM,"Qwen2.5-VL-7B, zero-shot",Accuracy ↑,36.6,accuracy
+ShotBench-CM,CaMo-3B,Accuracy ↑,30.4,accuracy
+ACaM synthetic,GeoMo,Accuracy ↑,89.5,accuracy
+ACaM synthetic,SFT-9B (ours),Accuracy ↑,79.2,accuracy
+ACaM synthetic,ACaM-SFT-8B,Accuracy ↑,78.7,accuracy
+ACaM synthetic,CamDistill-8B,Accuracy ↑,70.7,accuracy
+ACaM synthetic,CamSFT-8B,Accuracy ↑,69.2,accuracy
+ACaM synthetic,"Qwen3.5-9B, zero-shot",Accuracy ↑,65.9,accuracy
+ACaM synthetic,"Qwen2.5-VL-7B, zero-shot",Accuracy ↑,61.7,accuracy
+ACaM synthetic,CameraBench-SFT-7B,Accuracy ↑,61.2,accuracy
+ACaM synthetic,GPT-4o,Accuracy ↑,60.4,accuracy
+ACaM synthetic,CamReasoner-7B,Accuracy ↑,55.5,accuracy
+ACaM synthetic,ShotVL-3B,Accuracy ↑,52.0,accuracy
+ACaM synthetic,CaMo-3B,Accuracy ↑,44.9,accuracy
+ACaM real,GeoMo,Whole-clip / 813,89.3,accuracy
+ACaM real,GeoMo,"All five / 1,385",73.1,accuracy
+ACaM real,GeoMo,CMB / 454,89.1,accuracy
+ACaM real,GeoMo,SB source / 359,89.5,accuracy
+ACaM real,GeoMo,Self / 217,69.1,accuracy
+ACaM real,GeoMo,Favor / 213,31.1,accuracy
+ACaM real,GeoMo,Motion / 142,50.1,accuracy
+ACaM real,CamDistill-8B,Whole-clip / 813,74.9,accuracy
+ACaM real,CamDistill-8B,"All five / 1,385",60.3,accuracy
+ACaM real,CamDistill-8B,CMB / 454,72.9,accuracy
+ACaM real,CamDistill-8B,SB source / 359,77.4,accuracy
+ACaM real,CamDistill-8B,Self / 217,64.1,accuracy
+ACaM real,CamDistill-8B,Favor / 213,16.4,accuracy
+ACaM real,CamDistill-8B,Motion / 142,36.6,accuracy
+ACaM real,ACaM-SFT-8B,Whole-clip / 813,72.8,accuracy
+ACaM real,ACaM-SFT-8B,"All five / 1,385",72.5,accuracy
+ACaM real,ACaM-SFT-8B,CMB / 454,80.8,accuracy
+ACaM real,ACaM-SFT-8B,SB source / 359,62.7,accuracy
+ACaM real,ACaM-SFT-8B,Self / 217,86.2,accuracy
+ACaM real,ACaM-SFT-8B,Favor / 213,56.8,accuracy
+ACaM real,ACaM-SFT-8B,Motion / 142,73.2,accuracy
+ACaM real,SFT-9B (ours),Whole-clip / 813,70.2,accuracy
+ACaM real,SFT-9B (ours),"All five / 1,385",67.6,accuracy
+ACaM real,SFT-9B (ours),CMB / 454,77.3,accuracy
+ACaM real,SFT-9B (ours),SB source / 359,61.1,accuracy
+ACaM real,SFT-9B (ours),Self / 217,77.6,accuracy
+ACaM real,SFT-9B (ours),Favor / 213,46.0,accuracy
+ACaM real,SFT-9B (ours),Motion / 142,69.7,accuracy
+ACaM real,CamSFT-8B,Whole-clip / 813,70.1,accuracy
+ACaM real,CamSFT-8B,"All five / 1,385",57.0,accuracy
+ACaM real,CamSFT-8B,CMB / 454,69.2,accuracy
+ACaM real,CamSFT-8B,SB source / 359,71.3,accuracy
+ACaM real,CamSFT-8B,Self / 217,61.8,accuracy
+ACaM real,CamSFT-8B,Favor / 213,15.5,accuracy
+ACaM real,CamSFT-8B,Motion / 142,36.6,accuracy
+ACaM real,"Qwen3.5-9B, zero-shot",Whole-clip / 813,60.9,accuracy
+ACaM real,"Qwen3.5-9B, zero-shot","All five / 1,385",60.2,accuracy
+ACaM real,"Qwen3.5-9B, zero-shot",CMB / 454,68.3,accuracy
+ACaM real,"Qwen3.5-9B, zero-shot",SB source / 359,51.5,accuracy
+ACaM real,"Qwen3.5-9B, zero-shot",Self / 217,63.6,accuracy
+ACaM real,"Qwen3.5-9B, zero-shot",Favor / 213,47.9,accuracy
+ACaM real,"Qwen3.5-9B, zero-shot",Motion / 142,69.7,accuracy
+ACaM real,CameraBench-SFT-7B,Whole-clip / 813,56.6,accuracy
+ACaM real,CameraBench-SFT-7B,"All five / 1,385",59.1,accuracy
+ACaM real,CameraBench-SFT-7B,CMB / 454,63.4,accuracy
+ACaM real,CameraBench-SFT-7B,SB source / 359,47.9,accuracy
+ACaM real,CameraBench-SFT-7B,Self / 217,82.9,accuracy
+ACaM real,CameraBench-SFT-7B,Favor / 213,41.3,accuracy
+ACaM real,CameraBench-SFT-7B,Motion / 142,64.1,accuracy
+ACaM real,GPT-4o,Whole-clip / 813,55.0,accuracy
+ACaM real,GPT-4o,"All five / 1,385",,accuracy
+ACaM real,GPT-4o,CMB / 454,64.3,accuracy
+ACaM real,GPT-4o,SB source / 359,43.2,accuracy
+ACaM real,GPT-4o,Self / 217,,accuracy
+ACaM real,GPT-4o,Favor / 213,,accuracy
+ACaM real,GPT-4o,Motion / 142,,accuracy
+ACaM real,ShotVL-3B,Whole-clip / 813,48.6,accuracy
+ACaM real,ShotVL-3B,"All five / 1,385",48.1,accuracy
+ACaM real,ShotVL-3B,CMB / 454,47.4,accuracy
+ACaM real,ShotVL-3B,SB source / 359,50.1,accuracy
+ACaM real,ShotVL-3B,Self / 217,63.1,accuracy
+ACaM real,ShotVL-3B,Favor / 213,32.4,accuracy
+ACaM real,ShotVL-3B,Motion / 142,45.8,accuracy
+ACaM real,CamReasoner-7B,Whole-clip / 813,45.4,accuracy
+ACaM real,CamReasoner-7B,"All five / 1,385",45.6,accuracy
+ACaM real,CamReasoner-7B,CMB / 454,50.4,accuracy
+ACaM real,CamReasoner-7B,SB source / 359,39.0,accuracy
+ACaM real,CamReasoner-7B,Self / 217,55.8,accuracy
+ACaM real,CamReasoner-7B,Favor / 213,34.7,accuracy
+ACaM real,CamReasoner-7B,Motion / 142,47.2,accuracy
+ACaM real,"Qwen2.5-VL-7B, zero-shot",Whole-clip / 813,45.1,accuracy
+ACaM real,"Qwen2.5-VL-7B, zero-shot","All five / 1,385",45.7,accuracy
+ACaM real,"Qwen2.5-VL-7B, zero-shot",CMB / 454,53.7,accuracy
+ACaM real,"Qwen2.5-VL-7B, zero-shot",SB source / 359,34.3,accuracy
+ACaM real,"Qwen2.5-VL-7B, zero-shot",Self / 217,64.5,accuracy
+ACaM real,"Qwen2.5-VL-7B, zero-shot",Favor / 213,27.7,accuracy
+ACaM real,"Qwen2.5-VL-7B, zero-shot",Motion / 142,47.2,accuracy
+ACaM real,CaMo-3B,Whole-clip / 813,37.0,accuracy
+ACaM real,CaMo-3B,"All five / 1,385",40.0,accuracy
+ACaM real,CaMo-3B,CMB / 454,42.1,accuracy
+ACaM real,CaMo-3B,SB source / 359,30.6,accuracy
+ACaM real,CaMo-3B,Self / 217,59.9,accuracy
+ACaM real,CaMo-3B,Favor / 213,24.4,accuracy
+ACaM real,CaMo-3B,Motion / 142,50.0,accuracy
+CineTechBench,GeoMo,Atomic ↑ / 81 questions,88.9,accuracy
+CineTechBench,GeoMo,All available ↑ / 118 questions,68.4,accuracy
+CineTechBench,CamSFT-8B,Atomic ↑ / 81 questions,75.3,accuracy
+CineTechBench,CamSFT-8B,All available ↑ / 118 questions,55.1,accuracy
+CineTechBench,SFT-9B (ours),Atomic ↑ / 81 questions,74.1,accuracy
+CineTechBench,SFT-9B (ours),All available ↑ / 118 questions,60.7,accuracy
+CineTechBench,CamDistill-8B,Atomic ↑ / 81 questions,72.8,accuracy
+CineTechBench,CamDistill-8B,All available ↑ / 118 questions,54.2,accuracy
+CineTechBench,CameraBench-SFT-7B,Atomic ↑ / 81 questions,65.4,accuracy
+CineTechBench,CameraBench-SFT-7B,All available ↑ / 118 questions,57.6,accuracy
+CineTechBench,"Qwen3.5-9B, zero-shot",Atomic ↑ / 81 questions,64.2,accuracy
+CineTechBench,"Qwen3.5-9B, zero-shot",All available ↑ / 118 questions,54.2,accuracy
+CineTechBench,ACaM-SFT-8B,Atomic ↑ / 81 questions,59.3,accuracy
+CineTechBench,ACaM-SFT-8B,All available ↑ / 118 questions,55.1,accuracy
+CineTechBench,CamReasoner-7B,Atomic ↑ / 81 questions,50.6,accuracy
+CineTechBench,CamReasoner-7B,All available ↑ / 118 questions,41.5,accuracy
+CineTechBench,GPT-4o,Atomic ↑ / 81 questions,48.1,accuracy
+CineTechBench,GPT-4o,All available ↑ / 118 questions,44.1,accuracy
+CineTechBench,"Qwen2.5-VL-7B, zero-shot",Atomic ↑ / 81 questions,48.1,accuracy
+CineTechBench,"Qwen2.5-VL-7B, zero-shot",All available ↑ / 118 questions,47.5,accuracy
+CineTechBench,CaMo-3B,Atomic ↑ / 81 questions,38.3,accuracy
+CineTechBench,CaMo-3B,All available ↑ / 118 questions,38.1,accuracy
+CineTechBench,ShotVL-3B,Atomic ↑ / 81 questions,34.6,accuracy
+CineTechBench,ShotVL-3B,All available ↑ / 118 questions,29.7,accuracy
+CameraBench,GeoMo,mAP ↑,82.7,mAP
+CameraBench,DA3+Rule,mAP ↑,74.0,mAP
+CameraBench,VGGT+Rule,mAP ↑,68.9,mAP
+CameraBench,MegaSaM,mAP ↑,58.2,mAP
+CameraBench,CamDistill-8B,mAP ↑,55.3,mAP
+CameraBench,CameraBench-SFT-7B,mAP ↑,53.7,mAP
+CameraBench,CamSFT-8B,mAP ↑,52.8,mAP
+CameraBench,ACaM-SFT-8B,mAP ↑,52.0,mAP
+CameraBench,CUT3R,mAP ↑,50.9,mAP
+CameraBench,"Qwen3.5-9B, zero-shot",mAP ↑,49.0,mAP
+CameraBench,SFT-9B (ours),mAP ↑,45.5,mAP
+CameraBench,GPT-4o,mAP ↑,39.0,mAP
+CameraBench,"Qwen2.5-VL-7B, zero-shot",mAP ↑,33.8,mAP
+CameraBench,CaMo-3B,mAP ↑,31.7,mAP
+CameraBench,CamReasoner-7B,mAP ↑,23.0,mAP
+CameraBench,ShotVL-3B,mAP ↑,16.9,mAP
+CJ-Synth,GeoMo,Accuracy ↑,87.9,accuracy
+CJ-Synth,GeoMo,Twin error ↓,12.1,twin confusion
+CJ-Synth,GeoMo,Pan / Truck / error ↓,0.4,twin confusion
+CJ-Synth,GeoMo,Tilt / Pedestal / error ↓,1.5,twin confusion
+CJ-Synth,GeoMo,Zoom / Dolly / error ↓,34.3,twin confusion
+CJ-Synth,CamDistill-8B,Accuracy ↑,65.3,accuracy
+CJ-Synth,CamDistill-8B,Twin error ↓,33.9,twin confusion
+CJ-Synth,CamDistill-8B,Pan / Truck / error ↓,46.8,twin confusion
+CJ-Synth,CamDistill-8B,Tilt / Pedestal / error ↓,19.9,twin confusion
+CJ-Synth,CamDistill-8B,Zoom / Dolly / error ↓,34.9,twin confusion
+CJ-Synth,CamSFT-8B,Accuracy ↑,59.0,accuracy
+CJ-Synth,CamSFT-8B,Twin error ↓,39.7,twin confusion
+CJ-Synth,CamSFT-8B,Pan / Truck / error ↓,48.4,twin confusion
+CJ-Synth,CamSFT-8B,Tilt / Pedestal / error ↓,23.4,twin confusion
+CJ-Synth,CamSFT-8B,Zoom / Dolly / error ↓,47.4,twin confusion
+CJ-Synth,SFT-9B (ours),Accuracy ↑,52.8,accuracy
+CJ-Synth,SFT-9B (ours),Twin error ↓,40.7,twin confusion
+CJ-Synth,SFT-9B (ours),Pan / Truck / error ↓,43.8,twin confusion
+CJ-Synth,SFT-9B (ours),Tilt / Pedestal / error ↓,37.8,twin confusion
+CJ-Synth,SFT-9B (ours),Zoom / Dolly / error ↓,40.4,twin confusion

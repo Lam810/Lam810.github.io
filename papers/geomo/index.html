@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GeoMo measures camera motion with explicit geometry and a compact learned classifier.">
+  <title>GeoMo · Geometry Is Enough for Camera-Motion Recognition</title>
+  <link rel="stylesheet" href="style.css?v=20261224b">
+  <script src="results.js" defer></script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="wordmark" aria-label="GeoMo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 13 20 5l15 8v15l-15 8-15-8Z M5 13l15 8 15-8M20 21v15M12 9l15 8"/></svg><span>GeoMo</span></div>
+  <h1>Geometry Is Enough for<br>Camera-Motion Recognition</h1>
+  <p class="authors">Zeteng Lin<sup>1</sup><span>·</span>Xihui Wu<sup>1,2</sup><span>·</span>Mengyuan Ding<sup>3</sup></p>
+  <p class="affiliations"><span><sup>1</sup> HKUST (Guangzhou), China</span><span><sup>2</sup> Shenzhen University, China</span><span><sup>3</sup> Northeastern University, USA</span></p>
+  <div class="resources">
+    <span class="resource pending" aria-label="Paper, forthcoming"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6M9 16h6"/></svg>Paper<span class="soon">soon</span></span>
+    <a class="resource" href="https://github.com/Lam810/GeoMo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 20"/></svg>Code</a>
+    <a class="resource" href="https://huggingface.co/Zeteng/GeoMo" target="_blank" rel="noopener"><span class="hf" aria-hidden="true">🤗</span>Models</a>
+    <a class="resource light" href="#results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M8 16v-5m5 5V6m5 10V9"/></svg>Results</a>
+  </div>
+</header>
+<nav class="section-nav" aria-label="Page sections"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Benchmarks</a><a href="#citation">Citation</a></nav>
+<main>
+  <section class="intro reading" id="overview">
+    <h2>Measure the motion. Recognize the movement.</h2>
+    <p class="lead">Camera motion changes the geometry of a video. GeoMo turns these changes into explicit measurements, then reads them with a compact classifier.</p>
+    <p>Optical flow, point tracks, global homography and a frozen DA3 camera trajectory provide complementary motion cues. A lightweight temporal network combines these signals to recognize a fixed vocabulary of 17 camera-motion classes.</p>
+  </section>
+  <section class="method wide" id="method">
+    <figure><img src="assets/pipeline.png" width="2400" height="967" alt="GeoMo pipeline. Sixteen video segments feed flow maps, point tracks, homography and DA3 trajectory measurements into a compact temporal classifier with clip and segment heads."><figcaption>Explicit measurements, a compact temporal readout, and fixed answer scoring.</figcaption></figure>
+    <div class="facts"><div><strong>0.94M</strong><span>trainable parameters</span></div><div><strong>16</strong><span>temporal segments</span></div><div><strong>17</strong><span>camera-motion classes</span></div></div>
+    <p class="system-note">The full inference system includes frozen DA3 and CoTracker3 models, with approximately 437M parameters in total.</p>
+  </section>
+  <section class="abstract-band"><div class="reading"><h2>Abstract</h2><p>Recognizing camera motion requires distinguishing movements that can look similar in image space. GeoMo uses explicit motion measurements from optical flow, point tracking, homography and a frozen camera-trajectory estimator. A small learned classifier reads these measurements to predict camera-motion classes and score answer options. We evaluate the system across real and synthetic benchmarks, reporting the effects of source and question-subset choices alongside the main comparisons.</p></div></section>
+  <section class="benchmark wide" id="results">
+    <div class="section-title"><p class="eyebrow">Experimental results</p><h2>One benchmark at a time.</h2><p>Explore the comparisons reported in the paper. Each view keeps its metric and evaluation protocol visible.</p></div>
+    <div class="benchmark-tabs" role="tablist" aria-label="Select a benchmark"></div>
+    <div id="benchmark-panel" role="tabpanel" tabindex="0"></div>
+    <div class="table-tools"><span><i class="legend-mark"></i> GeoMo <span class="legend-best">Bold</span> best in column</span><a href="assets/results.csv" download>Download values <span aria-hidden="true">↗</span></a></div>
+    <div class="scope-note"><h3>Reading these results</h3><p>ACaM real has two evaluation scopes. CineTechBench reports both its atomic subset and all available-media items. Source shifts, combined motions and vocabulary coverage affect performance. GeoMo is evaluated on short clips; long multi-shot videos are outside this evaluation.</p></div>
+  </section>
+  <section class="citation reading" id="citation"><div class="citation-heading"><h2>Citation</h2><button id="copy-citation" type="button">Copy BibTeX</button></div><pre><code id="bibtex">@misc{lin2026geomo,
+  title  = {GeoMo: Geometry Is Enough for Camera-Motion Recognition},
+  author = {Zeteng Lin and Xihui Wu and Mengyuan Ding},
+  year   = {2026},
+  url    = {https://lam810.github.io/papers/geomo/}
+}</code></pre><p class="citation-note">Project citation. A paper link will be added when the manuscript is available.</p></section>
+</main>
+<footer><span>GeoMo</span><a href="#top">Back to top ↑</a></footer>
+<noscript><p class="reading">JavaScript is needed to switch benchmarks. <a href="assets/results.csv">Download the numerical results</a>.</p></noscript>
+</body>
+</html>
