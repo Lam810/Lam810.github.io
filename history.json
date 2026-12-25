@@ -5,9 +5,9 @@
   "host": "lam810.github.io",
   "timezone": "UTC",
   "includesToday": true,
-  "updatedAt": "2026-12-25T01:07:04.000Z",
-  "pageviews": 184,
-  "visits": 159,
+  "updatedAt": "2026-12-25T07:52:04.000Z",
+  "pageviews": 187,
+  "visits": 162,
   "daily": [
     {
       "date": "2026-10-27",
@@ -586,18 +586,27 @@
     },
     {
       "date": "2026-12-25",
-      "pageviews": 0,
-      "visits": 0,
-      "countries": []
+      "pageviews": 3,
+      "visits": 3,
+      "countries": [
+        {
+          "country": "HK",
+          "pageviews": 2
+        },
+        {
+          "country": "JP",
+          "pageviews": 1
+        }
+      ]
     }
   ],
   "countries": [
     {
-      "country": "CN",
-      "pageviews": 59
+      "country": "JP",
+      "pageviews": 60
     },
     {
-      "country": "JP",
+      "country": "CN",
       "pageviews": 59
     },
     {
@@ -610,7 +619,7 @@
     },
     {
       "country": "HK",
-      "pageviews": 2
+      "pageviews": 4
     },
     {
       "country": "TW",
