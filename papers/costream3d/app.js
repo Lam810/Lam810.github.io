@@ -55,16 +55,16 @@ function chart(){
  $('#bars').innerHTML=scores.map((r,j)=>(j===0||j===3?'<h4>'+(j===0?L('4 frames per camera','每路4帧'):L('Full history for geometry','几何估计使用完整观测历史'))+'</h4>':'')+'<div class="row"><span>'+r[0]+'</span><div><i style="width:'+r[n]+'%"></i></div><b>'+r[n].toFixed(2)+'%</b></div>').join('')
 }
 $('#metric').onchange=chart;
-function embedText(){$('#embed').textContent=$('iframe')?L('Close leaderboard','关闭排行榜'):L('Load leaderboard','加载排行榜')}
+function embedText(){$('#embed span').textContent=$('iframe')?L('Close leaderboard','关闭排行榜'):L('Load leaderboard','加载排行榜')}
 $('#embed').onclick=()=>{if($('iframe'))$('#frame').replaceChildren();else{
- const fr=document.createElement('iframe');fr.title='CoStream3D-Bench · Hugging Face';fr.referrerPolicy='no-referrer';fr.sandbox='allow-scripts allow-same-origin';fr.src='https://darkunitlab-costream3d-bench.static.hf.space/';$('#frame').append(fr)}embedText()};
+ const fr=document.createElement('iframe');fr.title='CoStream3D-Bench · Hugging Face';fr.referrerPolicy='no-referrer';fr.sandbox='allow-scripts allow-same-origin';fr.src='https://darkunitlab-costream3d-bench.static.hf.space/'+(cn?'?lang=zh':'');$('#frame').append(fr)}embedText()};
 function render(){
  document.documentElement.lang=cn?'zh-CN':'en';$('#lang').textContent=L('中文','EN');
  document.title=L('CoStream3D-Bench · Two cameras, six spatial tasks','CoStream3D-Bench · 双视角空间推理基准');
- $('.model img').alt=L('Room with two cameras and an orange parcel','两台相机和橙色包裹的房间示意图');
+ $('.plan img').alt=L('Room with two cameras and an orange parcel','两台相机和橙色包裹的房间示意图');
  all('[data-c]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=cn?el.dataset.c:el.dataset.en});
  const n=Math.max(0,$('#metric').selectedIndex);
  $('#metric').replaceChildren(...[['Overall','总体'],...names].map((r,j)=>new Option((j?'T'+j+' · ':'')+L(...r),j)));
- $('#metric').selectedIndex=n;task();chart();embedText()
+ all('a[href*="static.hf.space"]').forEach(a=>a.href=a.href.split('?')[0]+(cn?'?lang=zh':''));$('#metric').selectedIndex=n;task();chart();embedText()
 }
 $('#lang').onclick=()=>{cn=!cn;history.replaceState(null,'',location.pathname+(cn?'?lang=zh':'')+location.hash);render()};render()
