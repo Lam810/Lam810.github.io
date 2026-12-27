@@ -3,42 +3,67 @@ let cn=location.search.includes('lang=zh'),i=0,v=2,selected=-1;
 const L=(en,zh)=>cn?zh:en;
 const names=[['Position','相对位置'],['Heading','相对朝向'],['Direction','盲区方向'],['Distance','盲区距离'],['Current','当前位置'],['Last seen','最后所见']];
 const Q=[
-['Where is camera A relative to B?','从B看，相机A在哪个方向？'],
-['Which way is A pointing relative to B’s forward direction?','以B的正前方为基准，相机A朝向哪里？'],
-['A sees the parcel on visit 2. Where is it relative to B?','第2次观察时A看见了包裹。它在B的哪个方向？'],
-['How far is the parcel’s center from B on visit 2?','第2次观察时，包裹中心离B有多远？'],
-['After the move, where is the parcel now, in B’s frame?','移动之后，包裹现在位于B的哪个方向？'],
-['Where did B last see the parcel before it moved?','移动之前，B最后一次看见包裹是在哪个方向？']];
+['On which side of B is camera A mounted?','相机A装在B的哪一侧？'],
+['How do the two cameras face relative to one another?','两台相机的镜头朝向有什么关系？'],
+['From B, in which direction is the marked corner of the whiteboard?','以B为基准，白板上标出的角位于哪个方向？'],
+['How far is that corner from B, in camera spacings?','从B到白板上标出的角，距离约为两台相机间距的多少倍？'],
+['At the second capture, where is the center of the checkerboard relative to B?','第二次拍摄时，棋盘中心在B的哪个方向？'],
+['Where was the center of the checkerboard when B last saw it?','B最后一次看到棋盘时，棋盘中心在B的哪个方向？']];
 const notes=[
-['A stands 3 m to B’s right and 4 m ahead, beside the sofa.','A在B右侧3米、前方4米，靠近沙发。'],
-['The window is ahead of B but on A’s right. A faces the wall to B’s left.','窗户在B的正前方，却在A的右边。A朝向B左侧的墙。'],
-['The teal shelf blocks B’s view. A looks past its side at the parcel on the left pedestal.','青色书架挡住了B的视线。A从书架侧面看到包裹位于左侧台座上。'],
-['The two offsets form a right triangle. The distance is √(3² + 4²) = 5 m.','两个方向的位移构成直角三角形，距离为√(3² + 4²) = 5米。'],
-['Visit 2 shows the parcel on the left pedestal through A, even though B sees only the empty right pedestal.','第2次观察中，A看到包裹在左侧台座上。B只能看到空的右侧台座。'],
-['On visit 1, B saw the parcel in front of the sofa, on the right. Its later position answers a different question.','第1次观察时，B看到包裹位于右前方的沙发前。新位置回答的是另一道题。']];
+['The near checkerboard shifts left in A relative to the distant wall. That shift places A on the right of the stereo rig.','与远处墙面相比，近处棋盘在A的画面中偏左。这说明A位于双目相机的右侧。'],
+['The monitor, checkerboard and whiteboard stay in the same left-to-right order. Calibration puts the two optical axes about 0.5° apart.','显示器、棋盘和白板从左到右的顺序不变。双目标定测得两条光轴的夹角约为0.5°。'],
+['A looks past the checkerboard. In B, the board covers the whiteboard’s upper-left corner. The corner projects to the right of B’s optical axis.','A能看到白板左上角。它在B的画面中被棋盘挡住，投影位置在B的光轴右侧。'],
+['A separate stereo pair shows the corner in both views. Triangulation puts it about 21 camera spacings forward and 7 to the right, or roughly 22 in a straight line.','另一组实拍里，两台相机都能看到这个角。双目三角测量估计它在B前方约21个相机间距、右侧约7个间距，直线距离约22个间距。'],
+['The newer view from A puts the center to the left of B’s optical axis. B’s frozen image still shows the earlier position.','A的新画面对应的棋盘中心在B光轴左侧。B停留在第一次拍摄，显示的仍是原位置。'],
+['In B’s only observation, the center was right of the optical axis. The later view belongs to A alone.','B只看到第一次拍摄，棋盘中心在其光轴右侧。之后只有A获得了新画面。']];
 const dirs=[['Front left','左前方'],['Front right','右前方'],['Back left','左后方'],['Back right','右后方']];
-const headings=[['Forward','同向'],['Right','向右'],['Opposite','反向'],['Left','向左']];
+const choices=[
+[['Left','左侧'],['Right','右侧'],['Above','上方'],['Below','下方']],
+[['Same direction','基本同向'],['90° right','右转90°'],['Opposite','相反方向'],['90° left','左转90°']],
+dirs,[4,10,22,50].map(n=>[n+' × baseline',n+'倍间距']),dirs,dirs];
+const answers=[1,0,1,2,0,1];
 function btn(t,on,fn){const e=document.createElement('button');e.textContent=t;e.setAttribute('aria-pressed',on);e.onclick=fn;return e}
 function view(){
+ const late=i>=4,blind=i===2||i===3;
+ $('#visits').hidden=!late;
  all('[data-v]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.v===v));
- for(let s of ['a','b']){
- let img=$('#'+s);img.src=s+(v===1?'old':'')+'.webp';img.alt=L('Camera '+s.toUpperCase()+', visit '+v,'相机'+s.toUpperCase()+'第'+v+'次观察')}
+ for(const s of ['a','b']){
+  const partner=s==='a',img=$('#'+s),fig=img.parentElement,second=late&&partner&&v===2;
+  const num=late?(second?'07':'03'):['01','04','05','05'][i];
+  img.src='stereo/'+(partner?'right':'left')+num+'.jpg';
+  const label=partner?L('A · Partner','A · 同伴'):L('B · Observer','B · 观察者');
+  const title=label+(late?L(' · Capture ',' · 第')+(second?2:1)+L('','次'):'');
+
+  fig.querySelector('figcaption').textContent=title;
+  img.alt=title+L(', stereo photograph of the checkerboard', '，棋盘双目实拍');
+  const dot=fig.querySelector('.dot');
+  dot.hidden=!(blind&&partner||late);
+  const [x,y]=blind?[488,194]:second?[135,255]:partner?[227,225]:[398,212];
+  dot.style.left=(x/640*100)+'%';dot.style.top=(y/480*100)+'%';
+ }
 }
 function task(){
  $('#tasks').replaceChildren(...names.map((n,j)=>btn('T'+(j+1)+'  '+L(...n),i===j,()=>{i=j;v=2;selected=-1;task();$('#tasks button[aria-pressed=true]').focus({preventScroll:true})})));
  $('#group').textContent=['L1 · '+L('Camera pose','相机位姿'),'L2 · '+L('Blind spots','盲区定位'),'L3 · '+L('Displacement','物体位移')][Math.floor(i/2)];
- view();$('#hint').textContent=i===3?L('Hint: the parcel is 3 m left and 4 m ahead of B at camera height.','提示：包裹在B左侧3米、前方4米，与相机等高。'):i>3?L('Compare both visits. Answer from B’s viewpoint.','切换两次观察，从B的视角回答。'):L('B faces the window. Use B’s left and right.','B面朝窗户。请以B的左右为准。');
+ view();
+ $('#hint').textContent=[
+ L('Compare the checkerboard against the distant wall.','对照远处的墙面，观察棋盘的偏移。'),
+ L('The board tilts. Do the cameras turn?','棋盘倾斜了。两台相机的朝向呢？'),
+ L('The ring marks the whiteboard corner in A. Use B’s left and right.','圆环标出A看到的白板角。请以B的左右为准。'),
+ L('One baseline is the gap between the lenses. The checkerboard is about 3.3 baselines from B.','以两镜头的间距为单位。作为参照，棋盘中心距B约3.3个间距。'),
+ L('Switch captures. Only A updates. The rings mark the board center.','切换拍摄时点，只有A更新。圆环标出棋盘中心。'),
+ L('B stops at the first capture. Compare it with A’s later view.','B的观察截止于第一次拍摄。试着对照A的新画面。')][i];
  $('#question').textContent=L(...Q[i]);
- const options=i===1?headings:i===3?[3,4,5,7].map(x=>[x+' m',x+'米']):dirs;
- const answer=[1,3,0,2,0,1][i];
+ const options=choices[i],answer=answers[i];
  $('#choices').replaceChildren(...options.map((o,j)=>{
  const e=btn(L(...o),selected===j,()=>{selected=j;task();$('#choices button[aria-pressed=true]').focus({preventScroll:true})});
  if(selected>=0)e.className=answer===j?'ok':selected===j?'miss':'';
  return e}));
  const el=$('#feedback');el.replaceChildren();
  if(selected>=0){
- const x=i===5?135:50;
- el.innerHTML='<svg viewBox="0 0 220 168" role="img" aria-label="'+L('Top view in B’s frame','以B为基准的俯视图')+'"><rect x="1" y="1" width="218" height="166" rx="10" fill="white" stroke="#bfcfe5"/><path d="M110 132V18M19 132H202" stroke="#b1c1d6" stroke-dasharray="4 4"/><rect x="63" y="87" width="34" height="10" fill="#67979c"/><path d="M110 132L'+(i<2?170:x)+' 52" stroke="#2455df" stroke-width="2" stroke-dasharray="5 4"/><path d="M110 112l-5 9h10z" fill="#2455df"/><circle cx="110" cy="132" r="11" fill="#2455df"/><text x="106" y="136" class="pin">B</text><path d="M150 52l9 -5v10z" fill="#007d70"/><circle cx="170" cy="52" r="11" fill="#007d70"/><text x="166" y="56" class="pin">A</text><rect x="'+(x-7)+'" y="45" width="14" height="14" fill="#ff5222"/><text x="110" y="21" text-anchor="middle" fill="#435470">'+L('Top view · Visit ','俯视图 · 第')+(i===5?1:2)+L('','次')+'</text></svg><p><strong>'+L('Answer: ','答案为')+L(...options[answer])+'</strong>'+L(...notes[i])+'</p>'
+ const p=document.createElement('p'),title=document.createElement('strong');
+ title.textContent=(selected===answer?L('Correct · ','答对了 · '):L('Demo answer · ','演示答案 · '))+L(...options[answer]);
+ p.append(title,L(...notes[i]));el.append(p)
  }
 }
 all('[data-v]').forEach(e=>e.onclick=()=>{v=+e.dataset.v;view()});
@@ -61,7 +86,7 @@ $('#embed').onclick=()=>{if($('iframe'))$('#frame').replaceChildren();else{
 function render(){
  document.documentElement.lang=cn?'zh-CN':'en';$('#lang').textContent=L('中文','EN');
  document.title=L('CoStream3D-Bench · Two cameras, six spatial tasks','CoStream3D-Bench · 双视角空间推理基准');
- $('.plan img').alt=L('Room with two cameras and an orange parcel','两台相机和橙色包裹的房间示意图');
+
  all('[data-c]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=cn?el.dataset.c:el.dataset.en});
  const n=Math.max(0,$('#metric').selectedIndex);
  $('#metric').replaceChildren(...[['Overall','总体'],...names].map((r,j)=>new Option((j?'T'+j+' · ':'')+L(...r),j)));
