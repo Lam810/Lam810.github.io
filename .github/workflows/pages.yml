@@ -37,8 +37,8 @@ jobs:
           cp -R assets/globe _site/assets/
           mkdir -p _site/papers/costream3d
           cp papers/costream3d/{index.html,style.css,app.js} _site/papers/costream3d/
-          mkdir -p _site/papers/costream3d/stereo
-          cp papers/costream3d/stereo/{left01.jpg,left03.jpg,left04.jpg,left05.jpg,right01.jpg,right03.jpg,right04.jpg,right05.jpg,right07.jpg,LICENSE.txt} _site/papers/costream3d/stereo/
+          mkdir -p _site/papers/costream3d/office
+          cp papers/costream3d/office/{pose,globe,cup}-{a,b}{1,2,3}.jpg _site/papers/costream3d/office/
           mkdir -p _site/papers/geomo/assets
           cp papers/geomo/{index.html,style.css,site.js,results.js} _site/papers/geomo/
           cp papers/geomo/assets/{pipeline.png,results.csv} _site/papers/geomo/assets/
