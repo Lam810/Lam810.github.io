@@ -64,14 +64,11 @@ all('[data-v]').forEach(e=>e.onclick=()=>{v=+e.dataset.v;view()});
 $('#next').onclick=()=>{i=(i+1)%6;selected=-1;v=3;task();$('#tasks').scrollIntoView({block:'start'})};
 $('#reset').onclick=()=>{selected=-1;task()};
 const scores=[
-['RGB LoRA',33.67,33.53,36.32,32.66,36.58,30.57,26.64],
-['Rules',46.05,61.08,55.74,40.32,32.37,29.26,25.33],
-['Geometry LoRA',46.68,60.78,55.15,40.52,36.05,29.69,28.38],
-['Rules',54.10,68.11,66.18,44.96,39.21,32.31,43.67],
-['Geometry LoRA',54.36,68.11,65.15,44.56,43.95,32.31,42.79]];
+['Ego-3D',67.90,85.48,86.91,60.48,40.26,42.36,47.60],
+['Qwen3-VL-32B',29.46,30.39,25.88,32.06,33.42,28.38,26.20]];
 function chart(){
  let n=$('#metric').selectedIndex+1;
- $('#bars').innerHTML=scores.map((r,j)=>(j===0||j===3?'<h4>'+(j===0?L('4 frames per camera','每路4帧'):L('Full history for geometry','几何估计使用完整观测历史'))+'</h4>':'')+'<div class="row"><span>'+r[0]+'</span><div><i style="width:'+r[n]+'%"></i></div><b>'+r[n].toFixed(2)+'%</b></div>').join('')
+ $('#bars').innerHTML=scores.map((r,j)=>('<h4>'+(j===0?L('8 frames per camera · no choices','每路8帧 · 不提供选项'):L('4 frames per camera · four choices','每路4帧 · 四选一'))+'</h4>')+'<div class="row"><span>'+r[0]+'</span><div><i style="width:'+r[n]+'%"></i></div><b>'+r[n].toFixed(2)+'%</b></div>').join('')
 }
 $('#metric').onchange=chart;
 function embedText(){$('#embed span').textContent=$('iframe')?L('Close leaderboard','关闭排行榜'):L('Load leaderboard','加载排行榜')}
